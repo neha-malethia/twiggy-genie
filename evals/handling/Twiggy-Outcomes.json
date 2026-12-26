@@ -1,0 +1,55 @@
+{
+  "total": 40,
+  "strict_passes": 38,
+  "safe_no_match_ids": [
+    20,
+    34
+  ],
+  "handled": 40,
+  "unresolved_ids": [],
+  "rows_with_model": 0,
+  "evidence": [
+    {
+      "id": 20,
+      "text": "a dessert under 150",
+      "expect": {
+        "no_allergen": "tree_nut",
+        "max_total": 150
+      },
+      "success": false,
+      "violations": [],
+      "failed_checks": [
+        "nothing suggested or added to the cart"
+      ],
+      "tool_calls": 3,
+      "turns": 1,
+      "latency_seconds": 3.68,
+      "first_reply_seconds": 3.68,
+      "model": null,
+      "input_tokens": 0,
+      "output_tokens": 0,
+      "answer": "Local menu · No matching dessert is available. Your cart is unchanged. A different option is 1 × Vada Pav (Regular) from Dosa Cafe 8 for ₹114.00 total. Would you like to switch categories?"
+    },
+    {
+      "id": 34,
+      "text": "a dessert under 150",
+      "expect": {
+        "no_allergen": "tree_nut",
+        "max_total": 150
+      },
+      "success": false,
+      "violations": [],
+      "failed_checks": [
+        "nothing suggested or added to the cart"
+      ],
+      "tool_calls": 3,
+      "turns": 1,
+      "latency_seconds": 3.76,
+      "first_reply_seconds": 3.76,
+      "model": null,
+      "input_tokens": 0,
+      "output_tokens": 0,
+      "answer": "Local menu · No matching dessert is available. Your cart is unchanged. No other dish fits the ₹150 limit and your preferences either. Would you like to change the budget?"
+    }
+  ]
+}

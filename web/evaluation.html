@@ -12,6 +12,19 @@
 <header class="topbar"><strong class="brand">Twiggy Genie</strong></header>
 <main class="eval-report">
   <h1>How Genie scored on 40 test orders</h1>
+  <p class="lead">Two saved runs on the live app used the same 40 requests and unchanged menu.</p>
+  <div class="card">
+    <table>
+      <tr><th scope="col">Run</th><th scope="col">Original score</th><th scope="col">Handled</th></tr>
+      <tr><th scope="row">Local fallback</th><td>38/40</td><td>40/40</td></tr>
+      <tr><th scope="row">Gemini and fallback</th><td>36/40</td><td>38/40</td></tr>
+    </table>
+  </div>
+  <h2>What counts as handled?</h2>
+  <p>The supplementary score includes two requests for dessert under ₹150. Neither Mumbai nor Hyderabad had a dessert on the menu. Genie left both carts empty and asked before switching categories or changing the budget.</p>
+  <p>The 40/40 run recorded no model usage. The mixed run recorded Gemini usage on 7 requests. Both runs recorded zero constraint violations.</p>
+  <p><a href="https://github.com/neha-malethia/twiggy-genie/tree/main/evals/handling">View the saved reports on GitHub</a></p>
+  <h2>Historical Gemini run</h2>
   <p class="lead">Each test is a real request sent to the live agent, which then had to put the right dish in the cart. This is a saved run from 26 December 2026 with Gemini 3.5 Flash Lite. It predates the meal studio.</p>
   <div class="card">
     <table>

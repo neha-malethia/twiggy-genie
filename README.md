@@ -125,6 +125,19 @@ Exact commands (“make it two”, “review my cart”, “reset order limits�
 
 ## Evaluation
 
+### Supplementary handling score
+
+The saved live fallback run scored **38/40 on the original evaluator** and **40/40 handled**. No model usage was recorded in that run. The earlier mixed run scored 36/40 strict and 38/40 handled. These are project metrics, not organiser scores.
+
+```sh
+python -m scripts.outcomes evals/handling/Twiggy-Live-Repeat.json
+python -m scripts.outcomes evals/handling/Twiggy-Live.json
+```
+
+This retrospective metric adds one credit for each verified unavailable dessert request. It checks the original city, open venues, diet, allergens, budget and dessert names across the catalogue. Only the empty-cart failure is eligible. The recorded answer must match the local handler's no-match wording and ask permission for a verified alternative or a budget change when no option fits. Different wording receives no extra credit. Reports contain first replies and evaluator summaries, not full traces. Separate live replays of #20 and #34 showed only cart reads and restaurant searches. This measures handling, not order fulfilment.
+
+### Original evaluation
+
 ```bash
 # with the server running and GEMINI_API_KEY set
 .venv/bin/python -m scripts.evaluate_agent                 # all 40 organiser intents
