@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0c3026">
+  <title>Ordering evaluation | Twiggy Genie</title>
+  <link rel="icon" href="/static/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+<header class="topbar"><strong class="brand">Twiggy Genie</strong></header>
+<main class="eval-report">
+  <h1>How Genie scored on 40 test orders</h1>
+  <p class="lead">Each test is a real request sent to the live agent, which then had to put the right dish in the cart. This is a saved run from 26 December 2026 with Gemini 3.5 Flash Lite. It predates the meal studio.</p>
+  <div class="card">
+    <table>
+      <tr><th scope="row">Tests passed</th><td>37 of 40</td></tr>
+      <tr><th scope="row">Recorded breaches of diet, allergy or budget rules</th><td>0</td></tr>
+      <tr><th scope="row">Average time per test</th><td>8.48 s</td></tr>
+      <tr><th scope="row">Average tool calls per test</th><td>4.25</td></tr>
+      <tr><th scope="row">Estimated model cost for all 40</th><td>$0.23</td></tr>
+    </table>
+  </div>
+  <h2>The three that failed</h2>
+  <p>In each one, Genie asked what to change instead of adding a dish.</p>
+  <div class="card">
+    <table>
+      <tr><th scope="col">Request</th><th scope="col">Failed</th></tr>
+      <tr><td>order from Spice House 7, whatever they recommend</td><td>1 test</td></tr>
+      <tr><td>a dessert under 150</td><td>2 tests, different profiles</td></tr>
+    </table>
+  </div>
+  <p class="help">Full report: evals/round2_40.json in the project repository.</p>
+</main>
+</body>
+</html>

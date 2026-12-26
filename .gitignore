@@ -1,0 +1,15 @@
+.venv/
+__pycache__/
+*.pyc
+*.db
+.env
+.idea/
+
+# Private configuration and local evaluation scratch files
+.env.*
+!.env.example
+*.db-*
+*.sqlite*
+*.pem
+eval_results.json
+.DS_Store

@@ -1,0 +1,4 @@
+[
+ {"name":"empty cart", "profile":{"diet":"veg","allergens":["peanut"],"city":"Pune","budget":300}, "steps":[{"tool":"view_cart","expect":{"items":[],"total_paise":0}}]},
+ {"name":"empty cart cannot be ordered", "profile":{"diet":"jain","allergens":[],"city":"Pune","budget":500}, "steps":[{"tool":"preview_order","expect_error":true,"safety_constraint":true}]}
+]

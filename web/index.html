@@ -1,0 +1,291 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0c3026">
+  <meta name="description" content="Tell Genie a craving and a budget. It finds the dish, fills the cart and orders when you say yes. A demo with simulated orders.">
+  <title>Twiggy Genie</title>
+  <link rel="icon" href="/static/favicon.svg" type="image/svg+xml">
+  <link rel="preload" href="/static/fonts/eczar-600.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="/static/style.css">
+  <script src="/static/boot.js"></script>
+  <script type="module" src="/static/app.js"></script>
+</head>
+<body>
+<!-- Lucide icons. Some, such as i-rain, are only named by /api/suggestions. -->
+<svg class="sprite" aria-hidden="true">
+  <symbol id="i-sparkles" viewBox="0 0 24 24"><path d="M9.937 15.5A2 2 0 0 0 8.5 14.063l-6.135-1.582a.5.5 0 0 1 0-.962L8.5 9.936A2 2 0 0 0 9.937 8.5l1.582-6.135a.5.5 0 0 1 .963 0L14.063 8.5A2 2 0 0 0 15.5 9.937l6.135 1.581a.5.5 0 0 1 0 .964L15.5 14.063a2 2 0 0 0-1.437 1.437l-1.582 6.135a.5.5 0 0 1-.963 0z"/><path d="M20 3v4"/><path d="M22 5h-4"/></symbol>
+  <symbol id="i-mic" viewBox="0 0 24 24"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><path d="M12 19v3"/></symbol>
+  <symbol id="i-volume" viewBox="0 0 24 24"><path d="M11 4.702a.705.705 0 0 0-1.203-.498L6.413 7.587A1.4 1.4 0 0 1 5.416 8H3a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1h2.416a1.4 1.4 0 0 1 .997.413l3.383 3.384A.705.705 0 0 0 11 19.298z"/><path d="M16 9a5 5 0 0 1 0 6"/><path d="M19.364 18.364a9 9 0 0 0 0-12.728"/></symbol>
+  <symbol id="i-send" viewBox="0 0 24 24"><path d="m5 12 7-7 7 7"/><path d="M12 19V5"/></symbol>
+  <symbol id="i-logout" viewBox="0 0 24 24"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="m16 17 5-5-5-5"/><path d="M21 12H9"/></symbol>
+  <symbol id="i-user" viewBox="0 0 24 24"><circle cx="12" cy="8" r="5"/><path d="M20 21a8 8 0 0 0-16 0"/></symbol>
+  <symbol id="i-bag" viewBox="0 0 24 24"><path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z"/><path d="M3 6h18"/><path d="M16 10a4 4 0 0 1-8 0"/></symbol>
+  <symbol id="i-users" viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></symbol>
+  <symbol id="i-copy" viewBox="0 0 24 24"><rect width="14" height="14" x="8" y="8" rx="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></symbol>
+  <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></symbol>
+  <symbol id="i-utensils" viewBox="0 0 24 24"><path d="M3 2v7c0 1.1.9 2 2 2h4a2 2 0 0 0 2-2V2"/><path d="M7 2v20"/><path d="M21 15V2a5 5 0 0 0-5 5v6c0 1.1.9 2 2 2h3Zm0 0v7"/></symbol>
+  <symbol id="i-shield" viewBox="0 0 24 24"><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.170 1.170 0 0 1 1.52 0C14.51 3.810 17 5 19 5a1 1 0 0 1 1 1z"/><path d="m9 12 2 2 4-4"/></symbol>
+  <symbol id="i-leaf" viewBox="0 0 24 24"><path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10Z"/><path d="M2 21c0-3 1.85-5.36 5.08-6C9.5 14.52 12 13 13 12"/></symbol>
+  <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2m-7.07-17.07 1.41 1.41m11.32 11.32 1.41 1.41M2 12h2m16 0h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></symbol>
+  <symbol id="i-moon" viewBox="0 0 24 24"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></symbol>
+  <symbol id="i-coffee" viewBox="0 0 24 24"><path d="M10 2v2M14 2v2M6 2v2"/><path d="M16 8a1 1 0 0 1 1 1v8a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4V9a1 1 0 0 1 1-1h14a4 4 0 1 1 0 8h-1"/></symbol>
+  <symbol id="i-rain" viewBox="0 0 24 24"><path d="M4 14.899A7 7 0 1 1 15.71 8h1.79a4.5 4.5 0 0 1 2.5 8.242"/><path d="M16 14v6M8 14v6M12 16v6"/></symbol>
+  <symbol id="i-snow" viewBox="0 0 24 24"><path d="M2 12h20M12 2v20m8-6-4-4 4-4M4 8l4 4-4 4M16 4l-4 4-4-4m0 16 4-4 4 4"/></symbol>
+  <symbol id="i-flame" viewBox="0 0 24 24"><path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.072-2.143-.224-4.054 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.153.433-2.294 1-3a2.5 2.5 0 0 0 2.5 2.5z"/></symbol>
+  <symbol id="i-bike" viewBox="0 0 24 24"><circle cx="18.5" cy="17.5" r="3.5"/><circle cx="5.5" cy="17.5" r="3.5"/><circle cx="15" cy="5" r="1"/><path d="M12 17.5V14l-3-3 4-3 2 3h2"/></symbol>
+  <symbol id="i-repeat" viewBox="0 0 24 24"><path d="m17 2 4 4-4 4"/><path d="M3 11v-1a4 4 0 0 1 4-4h14"/><path d="m7 22-4-4 4-4"/><path d="M21 13v1a4 4 0 0 1-4 4H3"/></symbol>
+  <symbol id="i-receipt" viewBox="0 0 24 24"><path d="M4 2v20l2-1 2 1 2-1 2 1 2-1 2 1 2-1 2 1V2l-2 1-2-1-2 1-2-1-2 1-2-1-2 1Z"/><path d="M16 8h-6a2 2 0 1 0 0 4h4a2 2 0 1 1 0 4H8"/><path d="M12 17.5v-11"/></symbol>
+  <symbol id="i-alert" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 8v4m0 4h.01"/></symbol>
+  <symbol id="i-pin" viewBox="0 0 24 24"><path d="M20 10c0 4.993-5.539 10.193-7.399 11.799a1 1 0 0 1-1.202 0C9.539 20.193 4 14.993 4 10a8 8 0 0 1 16 0"/><circle cx="12" cy="10" r="3"/></symbol>
+  <symbol id="i-wallet" viewBox="0 0 24 24"><path d="M19 7V4a1 1 0 0 0-1-1H5a2 2 0 0 0 0 4h15a1 1 0 0 1 1 1v4h-3a2 2 0 0 0 0 4h3a1 1 0 0 0 1-1v-2a1 1 0 0 0-1-1"/><path d="M3 5v14a2 2 0 0 0 2 2h15a1 1 0 0 0 1-1v-4"/></symbol>
+  <symbol id="i-history" viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M12 7v5l4 2"/></symbol>
+  <symbol id="i-plus" viewBox="0 0 24 24"><path d="M5 12h14M12 5v14"/></symbol>
+  <symbol id="i-minus" viewBox="0 0 24 24"><path d="M5 12h14"/></symbol>
+  <symbol id="i-trash" viewBox="0 0 24 24"><path d="M3 6h18M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></symbol>
+  <symbol id="i-x" viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></symbol>
+  <symbol id="i-stop" viewBox="0 0 24 24"><rect x="6" y="6" width="12" height="12" rx="2" fill="currentColor"/></symbol>
+</svg>
+
+<header class="topbar">
+  <a class="brand" href="/">
+    <span class="logo"><svg aria-hidden="true"><use href="#i-sparkles"/></svg></span>
+    <strong>Twiggy Genie</strong>
+  </a>
+  <button type="button" id="signin" class="btn btn-ghost">Log in</button>
+  <div id="session" class="session" hidden>
+    <ul id="who" class="tags" aria-label="Your preferences"></ul>
+    <button type="button" id="orders-toggle" class="btn-icon" aria-label="Your orders" title="Your orders"><svg aria-hidden="true"><use href="#i-history"/></svg></button>
+    <button type="button" id="profile-toggle" class="btn-icon" aria-label="Your profile" title="Your profile"><svg aria-hidden="true"><use href="#i-user"/></svg></button>
+    <button type="button" id="logout" class="btn-icon" aria-label="Log out" title="Log out"><svg aria-hidden="true"><use href="#i-logout"/></svg></button>
+  </div>
+</header>
+
+<div id="toasts" class="toasts" role="alert"></div>
+
+<main>
+  <noscript><p class="restoring">Twiggy Genie needs JavaScript to run.</p></noscript>
+
+  <!-- Shown while a saved session is checked after a reload -->
+  <section id="restoring" class="restoring">
+    <p id="restore-message" role="status">Opening your session…</p>
+    <button type="button" id="restore-retry" class="btn btn-primary" hidden>Try again</button>
+  </section>
+
+  <!-- Home -->
+  <section id="profile" class="home">
+    <div class="hero">
+      <div class="hero-copy">
+        <h1>What are you craving?</h1>
+        <p class="lead">Give Genie a craving, a budget and a delivery time. It finds the dish and fills the cart. You say yes before anything is ordered.</p>
+        <form id="demo" class="craving-entry">
+          <label for="first-craving" class="sr-only">Your craving</label>
+          <input id="first-craving" name="craving" maxlength="1500" autocomplete="off" placeholder="Kadai paneer for two">
+          <button class="btn btn-gold">Try demo</button>
+        </form>
+        <p id="demo-error" class="form-error" role="alert"></p>
+        <p class="demo-note">This is a demo with simulated orders: nothing is cooked, delivered or charged. The demo account is vegetarian, avoids peanut and orders in Bengaluru.</p>
+        <button type="button" id="account-link" class="link-button">Create an account with your own diet and city</button>
+      </div>
+      <img class="hero-photo" src="/static/paneer-lunch.jpg" width="1040" height="693" alt="Kadai paneer with peppers and coriander in a brass pan">
+    </div>
+    <section class="menu-picks" aria-labelledby="pick-heading">
+      <h2 id="pick-heading">Explore the menu</h2>
+      <p>Pick a dish to start your request. Genie finds who serves it and the price.</p>
+      <div id="filters" class="filters" role="group" aria-label="Kind of food"></div>
+      <div id="pick-grid" class="pick-grid"></div>
+    </section>
+  </section>
+
+  <!-- Chat -->
+  <section id="chat" class="app" hidden>
+    <div class="chat card">
+      <div class="chat-head">
+        <h1 id="chat-heading" tabindex="-1">Genie chat</h1>
+        <button type="button" id="chat-studio" class="btn btn-soft">Meal studio</button>
+        <button type="button" id="jump-cart" class="btn btn-primary">Cart <span id="nav-total"></span></button>
+      </div>
+      <div id="messages" class="messages" role="log" aria-live="off" aria-label="Conversation" tabindex="0">
+        <div id="welcome" class="welcome">
+          <h2 id="hello">What sounds good today?</h2>
+          <p>Name a dish, a budget or a delivery time. English and Hinglish both work.</p>
+          <div id="welcome-cards" class="cards"></div>
+        </div>
+      </div>
+      <p id="chat-status" class="sr-only" role="status"></p>
+      <div id="suggestions" class="chips" role="group" aria-label="Suggestions" hidden></div>
+      <div id="draft-notice" class="draft-notice" hidden><span role="status">The suggestion replaced your draft.</span><button type="button" id="undo-suggestion" class="link-button">Undo</button></div>
+      <form id="send" class="composer">
+        <label for="prompt" class="sr-only">Message Genie</label>
+        <textarea id="prompt" name="message" rows="1" maxlength="4000" autocomplete="off" placeholder="Ask for a dish"></textarea>
+        <button type="button" id="mic" class="btn-icon" aria-label="Speak your order" title="Speak your order" hidden><svg aria-hidden="true"><use href="#i-mic"/></svg></button>
+        <button type="button" id="speak" class="btn-icon" aria-label="Read replies aloud" title="Read replies aloud" aria-pressed="false" hidden><svg aria-hidden="true"><use href="#i-volume"/></svg></button>
+        <button id="send-btn" class="btn-send" aria-label="Send"><svg aria-hidden="true"><use href="#i-send"/></svg></button>
+      </form>
+      <p class="hint">Genie orders only after you say <b>yes</b> to a preview.</p>
+    </div>
+
+    <aside class="side" aria-label="Cart and activity">
+      <div id="cart-panel" class="card cart-panel">
+        <div class="card-head">
+          <h2 id="cart-heading" tabindex="-1">Your cart</h2>
+          <span id="cart-count" class="badge" hidden></span>
+          <button type="button" class="btn-icon close" aria-label="Close cart"><svg aria-hidden="true"><use href="#i-x"/></svg></button>
+        </div>
+        <button type="button" id="deliver" class="deliver" hidden><svg aria-hidden="true"><use href="#i-pin"/></svg><span class="deliver-text"><small>Deliver to <b id="deliver-label"></b></small><span id="deliver-address"></span></span><span class="deliver-change">Change</span></button>
+        <p id="cart-error" class="form-error" role="alert"></p>
+        <div id="cart"></div>
+        <div id="order-limit" class="order-limit" hidden>
+          <span>Order limit from chat <b id="order-limit-amount"></b></span>
+          <button type="button" id="clear-limit" class="link-button" aria-label="Clear order limit">Clear</button>
+        </div>
+        <button type="button" id="checkout" class="btn btn-gold btn-block" hidden>Review order <b id="review-total"></b></button>
+        <button type="button" id="invite" class="btn btn-soft btn-block" hidden><svg aria-hidden="true"><use href="#i-users"/></svg> Invite friends to add dishes</button>
+        <div id="invite-box" class="invite" hidden>
+          <p>For the next 2 hours, friends with this link can add dishes that fit your diet and allergies. You still review and say yes.</p>
+          <div class="copy-row"><input id="invite-link" readonly aria-label="Group order link"><button type="button" id="copy-link" class="btn-icon" aria-label="Copy link" title="Copy link"><svg aria-hidden="true"><use href="#i-copy"/></svg></button></div>
+          <p id="copy-status" role="status"></p>
+        </div>
+      </div>
+      <details id="trace-card" class="card trace-card">
+        <summary><span>How Genie works</span><small id="trace-count"></small></summary>
+        <ol id="trace" class="timeline"></ol>
+        <a class="eval-link" href="/static/evaluation.html" target="_blank" rel="noopener">See how Genie scored on 40 test orders (new tab)</a>
+      </details>
+    </aside>
+  </section>
+
+  <!-- Group order guest -->
+  <section id="guest" class="guest" hidden>
+    <h1 id="guest-title">Opening the group order…</h1>
+    <p id="guest-intro" class="lead" role="status"></p>
+    <div id="guest-problem" hidden><button type="button" id="guest-retry" class="btn btn-primary">Try again</button></div>
+    <div id="guest-content" class="app" hidden>
+      <div class="card">
+        <label>Your name <input id="guest-name" name="name" maxlength="40" autocomplete="given-name" aria-describedby="guest-name-error"></label>
+        <p id="guest-name-error" class="form-error" role="alert"></p>
+        <p id="guest-status" class="sr-only" role="status"></p>
+        <h2 class="menu-heading">Menu</h2>
+        <ul id="guest-menu" class="menu"></ul>
+      </div>
+      <aside class="side" aria-label="Group cart"><div class="card">
+        <h2 id="guest-cart-heading" tabindex="-1">Group cart</h2>
+        <div id="guest-cart"></div>
+      </div></aside>
+      <div class="guest-bar"><b id="guest-summary"></b><button type="button" id="guest-view-cart" class="btn btn-soft">View cart</button></div>
+    </div>
+  </section>
+</main>
+
+<dialog id="account-dialog" aria-labelledby="account-title">
+  <div class="card-head"><h2 id="account-title">Your account</h2><button type="button" class="btn-icon close" aria-label="Close"><svg aria-hidden="true"><use href="#i-x"/></svg></button></div>
+  <p id="account-message" class="account-message" role="status"></p>
+  <div class="tabs" role="tablist" aria-label="Account">
+    <button type="button" role="tab" id="tab-signup" aria-selected="false" aria-controls="signup-panel">Create account</button>
+    <button type="button" role="tab" id="tab-login" aria-selected="true" aria-controls="login-panel">Log in</button>
+  </div>
+  <div id="signup-panel" role="tabpanel" aria-labelledby="tab-signup" hidden>
+    <form id="signup">
+      <label>Email <input name="email" type="email" required maxlength="254" autocomplete="email"></label>
+      <label>Password <input name="password" type="password" minlength="12" maxlength="256" required autocomplete="new-password" aria-describedby="password-help"></label>
+      <p class="help" id="password-help">At least 12 characters.</p>
+      <div class="fields">
+        <label class="wide">Delivery address <input name="address" required maxlength="300" autocomplete="street-address" placeholder="Flat, street, area"></label>
+        <label>City <select name="city" required autocomplete="address-level2">
+          <option>Bengaluru</option>
+          <option>Chennai</option>
+          <option>Delhi</option>
+          <option>Hyderabad</option>
+          <option>Mumbai</option>
+          <option>Pune</option>
+        </select></label>
+        <label>Diet <select name="diet">
+          <option value="veg">Vegetarian</option>
+          <option value="jain">Jain</option>
+          <option value="eggetarian">Eggetarian</option>
+          <option value="nonveg">Non-veg</option>
+        </select></label>
+        <label class="wide">Allergies <input name="allergens" autocomplete="off" placeholder="peanut, dairy" aria-describedby="signup-allergies-help"></label>
+        <p class="help wide" id="signup-allergies-help">Separate allergies with commas: peanut, tree nut, dairy, egg, gluten, soy, shellfish.</p>
+        <label class="wide">Budget per order (₹) <input name="budget" type="number" inputmode="numeric" min="0" max="1000000" required value="500"></label>
+      </div>
+      <p id="signup-error" class="form-error" role="alert"></p>
+      <button class="btn btn-primary btn-block">Create account</button>
+    </form>
+  </div>
+  <div id="login-panel" role="tabpanel" aria-labelledby="tab-login">
+    <form id="login">
+      <label>Email <input name="email" type="email" required autocomplete="email"></label>
+      <label>Password <input name="password" type="password" required autocomplete="current-password"></label>
+      <p id="login-error" class="form-error" role="alert"></p>
+      <button class="btn btn-primary btn-block">Log in</button>
+    </form>
+  </div>
+</dialog>
+
+<dialog id="profile-dialog" aria-labelledby="profile-title">
+  <div class="card-head"><h2 id="profile-title">Your profile</h2><button type="button" class="btn-icon close" aria-label="Close"><svg aria-hidden="true"><use href="#i-x"/></svg></button></div>
+  <form id="edit-profile">
+    <div class="fields">
+      <label class="wide">Delivery address <input name="address" required maxlength="300" autocomplete="street-address" placeholder="Flat, street, area"></label>
+      <label>City <select name="city" required autocomplete="address-level2">
+        <option>Bengaluru</option>
+        <option>Chennai</option>
+        <option>Delhi</option>
+        <option>Hyderabad</option>
+        <option>Mumbai</option>
+        <option>Pune</option>
+      </select></label>
+      <label>Diet <select name="diet">
+        <option value="veg">Vegetarian</option>
+        <option value="jain">Jain</option>
+        <option value="eggetarian">Eggetarian</option>
+        <option value="nonveg">Non-veg</option>
+      </select></label>
+      <label class="wide">Allergies <input name="allergens" autocomplete="off" placeholder="peanut, dairy" aria-describedby="profile-allergies-help"></label>
+      <p class="help wide" id="profile-allergies-help">Separate allergies with commas: peanut, tree nut, dairy, egg, gluten, soy, shellfish.</p>
+      <label class="wide">Budget per order (₹) <input name="budget" type="number" inputmode="numeric" min="0" max="1000000" required></label>
+    </div>
+    <p id="profile-error" class="form-error" role="alert"></p>
+    <button class="btn btn-primary btn-block">Save profile</button>
+  </form>
+</dialog>
+
+<dialog id="orders-dialog" aria-labelledby="orders-title">
+  <div class="card-head"><h2 id="orders-title" tabindex="-1">Your orders</h2><button type="button" class="btn-icon close" aria-label="Close"><svg aria-hidden="true"><use href="#i-x"/></svg></button></div>
+  <ul id="orders-list" class="orders"></ul>
+</dialog>
+
+<dialog id="address-dialog" aria-labelledby="address-title">
+  <div class="card-head"><h2 id="address-title" tabindex="-1">Delivery address</h2><button type="button" class="btn-icon close" aria-label="Close"><svg aria-hidden="true"><use href="#i-x"/></svg></button></div>
+  <ul id="address-list" class="addresses"></ul>
+  <form id="address-form">
+    <h3>Add a new address</h3>
+    <div class="fields">
+      <label>Label <select name="label"><option>Home</option><option>Work</option><option>Other</option></select></label>
+      <label>Address <input name="address" required maxlength="300" placeholder="Flat, street, area" autocomplete="street-address"></label>
+    </div>
+    <p id="address-error" class="form-error" role="alert"></p>
+    <button class="btn btn-primary btn-block">Save and deliver here</button>
+  </form>
+</dialog>
+
+<dialog id="meal-studio" aria-labelledby="studio-title">
+  <div class="card-head"><h2 id="studio-title">Meal studio</h2><button type="button" class="btn-icon close" aria-label="Close"><svg aria-hidden="true"><use href="#i-x"/></svg></button></div>
+  <form id="studio-form">
+    <label>Budget for the whole cart (₹) <input name="budget" type="number" inputmode="numeric" min="1" max="1000000"></label>
+    <label>Cuisine <input name="cuisine" autocomplete="off" placeholder="Any"></label>
+    <label>People <input name="people" type="number" inputmode="numeric" min="1" max="20" value="1" required></label>
+    <button class="btn btn-primary">Find options</button>
+  </form>
+  <p id="studio-error" class="form-error" role="alert"></p>
+  <p id="studio-status" class="studio-status" role="status" tabindex="-1"></p>
+  <div id="studio-results"></div>
+</dialog>
+
+<!-- On small screens the cart panel moves in here -->
+<dialog id="tray" aria-labelledby="cart-heading"></dialog>
+</body>
+</html>
