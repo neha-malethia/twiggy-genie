@@ -508,7 +508,15 @@ async def converse(mcp, history, message, usage, emit, notice=''):
         # still emit a call; it is dropped, because an unanswered call would break the next turn.
         last = step == MAX_STEPS - 1
         try:
-            reply = await ask_model(llm, model, messages, None if last else tools, usage, emit)
+            try:
+                reply = await ask_model(llm, model, messages, None if last else tools, usage, emit)
+            except RateLimitError:
+                # Retry only the model request, never an already executed cart operation.
+                backup = os.getenv('GEMINI_FALLBACK_MODEL', 'gemini-2.5-flash-lite')
+                if not backup or backup == model:
+                    raise
+                model = backup
+                reply = await ask_model(llm, model, messages, None if last else tools, usage, emit)
         except RateLimitError:
             if not history and not trace and not notice:
                 fallback = await limited_menu(mcp, message, emit)
