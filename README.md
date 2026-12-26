@@ -30,10 +30,13 @@ Open http://127.0.0.1:8000. The first start imports the catalogue into an empty 
 | Setting | Default | Notes |
 |---|---|---|
 | `GEMINI_API_KEY` | none | Without it the app starts and logs a warning. Everything works except free-form chat. |
-| `GEMINI_MODEL` | `gemini-3.5-flash-lite` | |
+| `GEMINI_MODEL` | `gemini-3.5-flash-lite` | Primary chat model |
+| `GEMINI_FALLBACK_MODELS` | `gemini-2.5-flash-lite,gemini-helium,gemini-3.8-flash` | Ordered backups. Empty disables switching. Legacy GEMINI_FALLBACK_MODEL replaces the first backup. |
 | `PORT`, `HOST` | `8000`, `127.0.0.1` | |
 | `TWIGGY_DB` | `twiggy.db` | Use a new path to start clean. |
 | `PUBLIC_ORIGIN` | none | The exact public HTTPS origin. Required with `HOST=0.0.0.0`. |
+
+OpenBot assisted with model failover. On throttling or a temporary provider failure, Genie retries the current model request with the next available model. It never replays tools or restarts a partially displayed reply. If all models fail before any tool runs, supported first-turn requests can use the local menu. Free-form chat still depends on available quota.
 
 Settings come from the environment or an untracked `.env`. Keep real credentials out of version control.
 

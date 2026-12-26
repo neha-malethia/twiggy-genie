@@ -13,7 +13,7 @@ from types import SimpleNamespace
 import httpx
 from mcp import ClientSession
 from mcp.client.streamable_http import streamable_http_client
-from openai import AsyncOpenAI, RateLimitError
+from openai import AsyncOpenAI, RateLimitError, APIConnectionError, APIStatusError
 
 from app.constraints import allergy_notice, is_reset, unchecked_allergies
 
@@ -175,7 +175,7 @@ async def complete(llm, emit, **options):
         if 'perday' in detail or 'per day' in detail:
             raise
         match = re.search(r'retry in ([0-9.]+)s', detail)
-        if not match or float(match[1]) > 60:
+        if not match or float(match[1]) > 3:
             raise
         delay = int(float(match[1])) + 1
         if emit:
@@ -390,11 +390,20 @@ async def limited_menu(mcp, message, emit):
     cap, diet, excluded = limits(text)
     if text in ('something nice','anything','surprise me','something good'):
         return Reply('What cuisine or budget would you prefer?')
+    compare = re.fullmatch(
+        r'compare (?:two |2 )?(?:(?:vegetarian|veg|jain) )?(?:dinner|lunch|meal|food) options'
+        r'(?: under ₹?\d+)?(?: by (?:delivery time and price|price and delivery time))?', text)
+    if compare:
+        if ('under' in text and not cap) or (re.search(r'\b(vegetarian|veg|jain)\b', text) and not diet):
+            return None
+        text = 'meal'
     vendor = re.fullmatch(r'order from ([a-z0-9 ]+),? whatever they recommend',text)
     extra = {}
     order = quantity_request(text)
     qty = 1
-    if vendor:
+    if compare:
+        query = None
+    elif vendor:
         query = vendor[1]
     elif order:
         ingredient, dish, qty = order
@@ -450,6 +459,19 @@ async def limited_menu(mcp, message, emit):
         rows = (await call('search_restaurants', **filters))['result']
         options = [(d,r) for r in rows for d in r['top_dishes']
                    if not filters.get('query') or query=='dessert' or query in d['name'].casefold()]
+        if compare:
+            picks = []
+            for dish, venue in sorted(options, key=lambda pair: (pair[0]['price_paise'], pair[0]['eta_minutes'])):
+                if any(name == venue['name'] for name, _ in picks):
+                    continue
+                picks.append((venue['name'], dish))
+                if len(picks) == 2:
+                    break
+            lines = [f"{d['name']} from {name} · ₹{d['price_paise']/100:.2f} · {d['eta_minutes']} min estimated"
+                     for name, d in picks]
+            if not lines:
+                lines.append('No matching options. Would you like to adjust your request?')
+            return Reply(prefix + '\n'.join(lines), trace, cart)
         if order and not options:
             alternative = await review_alternative(mcp, message, [], emit)
             if alternative:
@@ -485,6 +507,43 @@ async def limited_menu(mcp, message, emit):
         return Reply(prefix+str(exc),trace)
 
 
+_cooldown = {}
+
+
+def model_chain(primary):
+    defaults = os.getenv('GEMINI_FALLBACK_MODEL', 'gemini-2.5-flash-lite')
+    backups = os.getenv('GEMINI_FALLBACK_MODELS',
+                        defaults + ',gemini-helium,gemini-3.8-flash' if defaults else '')
+    names = list(dict.fromkeys([primary] + [m.strip() for m in backups.split(',') if m.strip()]))
+    ready = [m for m in names if _cooldown.get(m, 0) <= time.monotonic()]
+    return ready or [min(names, key=_cooldown.get)]
+
+
+async def model_step(llm, models, messages, tools, usage, emit):
+    """Advance within one turn without replaying tools or partially streamed text."""
+    streamed = False
+
+    async def forward(event):
+        nonlocal streamed
+        if event.get('type') == 'delta':
+            streamed = True
+        await emit(event)
+
+    while models:
+        name = models[0]
+        try:
+            return await ask_model(llm, name, messages, tools, usage, forward if emit else None)
+        except (APIStatusError, APIConnectionError) as exc:
+            if isinstance(exc, APIStatusError) and exc.status_code not in (404, 408, 429, 500, 502, 503, 504):
+                raise
+            _cooldown[name] = time.monotonic() + (60 if isinstance(exc, RateLimitError) else 20)
+            if streamed:
+                raise RuntimeError('Model stream interrupted after text') from exc
+            if len(models) == 1:
+                raise
+            models.pop(0)
+
+
 async def converse(mcp, history, message, usage, emit, notice=''):
     """Let the model answer with the MCP tools, except placing the order."""
     if not os.getenv('GEMINI_API_KEY') and not history and not notice:
@@ -495,7 +554,8 @@ async def converse(mcp, history, message, usage, emit, notice=''):
         raise RuntimeError('Set GEMINI_API_KEY to enable the AI chat.')
     model = os.getenv('GEMINI_MODEL') or 'gemini-3.5-flash-lite'
     llm = AsyncOpenAI(api_key=os.environ['GEMINI_API_KEY'], base_url='https://generativelanguage.googleapis.com/v1beta/openai/',
-                      timeout=25, max_retries=2)
+                      timeout=18, max_retries=0)
+    models = model_chain(model)
     allowed = [tool for tool in (await mcp.list_tools()).tools if tool.name != 'place_order']
     names = {tool.name for tool in allowed}
     tools = [{'type': 'function', 'function': {'name': tool.name, 'description': tool.description or '', 'parameters': tool.inputSchema}}
@@ -508,16 +568,10 @@ async def converse(mcp, history, message, usage, emit, notice=''):
         # still emit a call; it is dropped, because an unanswered call would break the next turn.
         last = step == MAX_STEPS - 1
         try:
-            try:
-                reply = await ask_model(llm, model, messages, None if last else tools, usage, emit)
-            except RateLimitError:
-                # Retry only the model request, never an already executed cart operation.
-                backup = os.getenv('GEMINI_FALLBACK_MODEL', 'gemini-2.5-flash-lite')
-                if not backup or backup == model:
-                    raise
-                model = backup
-                reply = await ask_model(llm, model, messages, None if last else tools, usage, emit)
-        except RateLimitError:
+            reply = await model_step(llm, models, messages, None if last else tools, usage, emit)
+        except (APIStatusError, APIConnectionError) as exc:
+            if isinstance(exc, APIStatusError) and exc.status_code not in (404, 408, 429, 500, 502, 503, 504):
+                raise
             if not history and not trace and not notice:
                 fallback = await limited_menu(mcp, message, emit)
                 if fallback:
